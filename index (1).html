@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Portal</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f2f5fa;color:#172033}.top{background:#173b70;color:white;padding:20px 7%;font-size:22px;font-weight:bold}.wrap{max-width:1000px;margin:35px auto;padding:0 16px}.panel{background:white;border-radius:14px;padding:24px;box-shadow:0 5px 22px #17203312;margin-bottom:18px}.login{max-width:420px;margin:55px auto}.field{width:100%;padding:12px;border:1px solid #ccd4e0;border-radius:8px;margin:8px 0 16px;font-size:16px}button{background:#1d5ca8;color:white;border:0;border-radius:8px;padding:11px 17px;cursor:pointer;font-size:15px}button:hover{background:#16477f}.muted{color:#65738a;font-size:14px}.error{color:#b42318}.hidden{display:none}.nav{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}.nav button{background:#e8eef8;color:#173b70}.nav button.active{background:#1d5ca8;color:white}.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.stat{background:#f3f7fc;padding:16px;border-radius:10px}.stat b{display:block;font-size:23px;margin-top:7px}table{width:100%;border-collapse:collapse;margin-top:14px}th,td{text-align:left;padding:11px;border-bottom:1px solid #e7ebf1}th{background:#f3f6fa}.right{float:right}.schedule{line-height:1.9}
+</style>
+</head>
+<body>
+<div class="top">Student Portal</div>
+<div class="wrap">
+<section id="login" class="panel login"><h2>Student Login</h2><p class="muted">Sign in to view your examination result.</p><label>Student ID</label><input id="username" class="field" autocomplete="username" placeholder="Enter student ID"><label>Password</label><input id="password" type="password" class="field" autocomplete="current-password" placeholder="Enter password"><button onclick="login()">Login</button><p id="error" class="error"></p><p class="muted">Demo portal only. Do not use real passwords or private student information on a public GitHub Pages site.</p></section>
+<section id="dashboard" class="hidden"><div class="panel"><button class="right" onclick="logout()">Log out</button><h2 id="welcome">Welcome</h2><p class="muted">CBSE Examination</p><div class="nav"><button class="active" onclick="showTab('result',this)">Exam Result</button><button onclick="showTab('schedule',this)">Exam Schedule</button></div></div>
+<div id="result" class="panel"><h2>Exam Result</h2><div class="stats"><div class="stat">Student Name<b id="studentName">—</b></div><div class="stat">Rank<b id="rank">—</b></div><div class="stat">Total Marks<b id="total">—</b></div><div class="stat">Average per Subject<b id="average">—</b></div></div><table><thead><tr><th>No.</th><th>Subject</th><th>Mark</th></tr></thead><tbody id="marks"></tbody></table><p class="muted">Totals and averages are calculated from the marks listed for each account. Maximum marks per subject were not supplied, so no total denominator is shown.</p></div>
+<div id="schedule" class="panel hidden"><h2>Exam Schedule</h2><p class="schedule">Exam schedule has not been added yet. Please check with your school for the official dates and times.</p></div></section>
+</div>
+<script>
+// Public GitHub Pages sites expose all HTML and JavaScript, including these demo credentials.
+const students={
+ 'std7330':{password:'demo7330',name:'Rami',rank:25,subjects:[['Amharic',35],['Afan Oromo',35],['English',30],['Mathematics',25],['Physics',30],['Chemistry',25],['Biology',30],['Geography',35],['History',25],['Economics',25],['Citizenship',30],['Physical Education',30],['Information Technology',35]]},
+ 'std3030':{password:'demo3030',name:'Melek',rank:26,subjects:[['Amharic',32.5],['English',32],['Afan Oromo',20],['Maths',26],['Social Studies',28.5],['Citizenship Education',32.9],['ICT',30],['CTE',26.5],['PVA',34],['HPE',30],['General Science',30]]},
+ 'std2020':{password:'demo2020',name:'Hiyab',rank:17,subjects:[['Amharic',45],['English',45],['Mathematics',45],['Environmental Science',45],['PVA',47],['HPE',45],['Moral Education',47]]}
+};
+let current=null;
+function login(){const u=document.getElementById('username').value.trim(),p=document.getElementById('password').value;const s=students[u];if(!s||s.password!==p){document.getElementById('error').textContent='Incorrect student ID or password.';return}current=s;document.getElementById('error').textContent='';document.getElementById('login').classList.add('hidden');document.getElementById('dashboard').classList.remove('hidden');document.getElementById('welcome').textContent='Welcome, '+s.name;document.getElementById('studentName').textContent=s.name;document.getElementById('rank').textContent=s.rank;const sum=s.subjects.reduce((a,x)=>a+Number(x[1]),0);document.getElementById('total').textContent=Number(sum.toFixed(2));document.getElementById('average').textContent=(sum/s.subjects.length).toFixed(2);document.getElementById('marks').innerHTML=s.subjects.map((x,i)=>`<tr><td>${i+1}</td><td>${escapeHtml(x[0])}</td><td>${x[1]}</td></tr>`).join('')}
+function logout(){current=null;document.getElementById('dashboard').classList.add('hidden');document.getElementById('login').classList.remove('hidden');document.getElementById('password').value=''}
+function showTab(id,btn){document.getElementById('result').classList.toggle('hidden',id!=='result');document.getElementById('schedule').classList.toggle('hidden',id!=='schedule');document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active')}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+document.getElementById('password').addEventListener('keydown',e=>{if(e.key==='Enter')login()});
+</script>
+</body></html>
